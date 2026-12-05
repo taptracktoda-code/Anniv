@@ -1,0 +1,81 @@
+:root{--cream:#efe5d0;--pink:#e9b1b7;--sage:#a5ac8b;--forest:#254b36;--plum:#462237;--gold:#c9a66b;--paper:#fff9f0;--ink:#422e31;--heading:'Playfair Display Variable',Georgia,serif;--body:'Cormorant Garamond Variable',Georgia,serif;--hand:'Caveat Variable','Dancing Script Variable','Segoe Print',cursive;--ui:'Poppins',system-ui,sans-serif;--grain:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.22' d='M0 0h200v200H0z'/%3E%3C/svg%3E");color:var(--ink);background:var(--cream);font-family:var(--body);font-size:20px}
+*,*::before,*::after{box-sizing:border-box}
+[hidden],[x-cloak]{display:none!important}
+body{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{line-height:1.14;font-family:var(--heading);font-weight:600}
+p{line-height:1.45}
+a{color:var(--forest)}
+button,.button{display:inline-flex;justify-content:center;align-items:center;gap:.35rem;min-height:42px;padding:.55rem .9rem;border:1px solid #aa8c794f;border-radius:6px;background:#fff9ef;color:var(--plum);font:500 .76rem/1.3 var(--ui);cursor:pointer;text-decoration:none}
+button:hover,.button:hover{background:#f6e5e1;border-color:#a56975}
+button:disabled{cursor:wait;opacity:.55}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid #85445d;outline-offset:4px}
+.primary{background:var(--plum);color:#fff8ec;border-color:var(--plum)}
+.primary:hover{background:#693951;color:#fff8ec}
+img,svg,video,audio{max-width:100%}
+img{height:auto}
+video{width:100%;border-radius:4px;background:#2e2227}
+audio{width:100%}
+.paper{background:linear-gradient(155deg,#ffffff51,transparent 57%),var(--grain),var(--paper);border:1px solid #c9a66b80;box-shadow:0 14px 34px #46223724}
+.ornament{color:#956373;font-family:Georgia,serif;letter-spacing:.11em}
+.preline{white-space:pre-line;overflow-wrap:anywhere}
+.handwritten{font:600 1.65rem/1.27 var(--hand);color:#743c51}
+.split{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.error{color:#8c2f43}
+.error:empty{display:none}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.no-script{position:relative;z-index:3;padding:10px;text-align:center}
+.recipient{background:#f5ebdc}
+.entry{min-height:100svh;position:relative;isolation:isolate;display:grid;align-content:center;justify-items:center;overflow:hidden;gap:clamp(38px,8vh,88px);padding:55px 26px 90px;background:var(--grain),radial-gradient(ellipse at 46% 37%,#fff9ed 8%,var(--cream) 63%,#dacfbb 100%);text-align:center}
+.entry::before,.entry::after{position:absolute;z-index:-1;content:"";width:clamp(120px,24vw,340px);aspect-ratio:1;background:var(--botanical) center/contain no-repeat;opacity:.19;pointer-events:none}
+.entry::before{--botanical:url('flower-0.svg');top:-12%;left:-5%;rotate:-14deg}
+.entry::after{--botanical:url('flower-1.svg');bottom:-13%;right:-4%;rotate:30deg}
+.entry-frame{position:absolute;inset:clamp(9px,2.7vw,30px);z-index:-1;border:1px solid #9a76536c;outline:1px solid #9a76532d;outline-offset:5px;pointer-events:none}
+.entry-heading .ornament{font-size:.85rem;margin-bottom:.9rem}
+.entry-heading h1{font-size:clamp(2.25rem,6vw,4.5rem);color:var(--plum);letter-spacing:-.043em}
+.entry-heading p{font-style:italic;font-size:clamp(1.23rem,2.8vw,1.7rem);color:#745454;margin-top:.35rem}
+.entry-signature{font-family:'Dancing Script Variable','Segoe Script',cursive;font-size:1.5rem;color:#795361}
+.envelope-stage{position:relative;width:min(76vw,468px);aspect-ratio:1.53;display:grid;justify-items:center;align-items:center;perspective:1100px}
+.envelope{display:block;position:relative;width:100%;height:100%;background:none!important;border:0!important;box-shadow:0 22px 32px -17px #63413380;padding:0;overflow:visible;border-radius:4px;animation:float 5s ease-in-out infinite;isolation:isolate;font:inherit}
+.envelope:disabled{opacity:1}
+.envelope>span{position:absolute}
+.envelope-base,.envelope-fold,.envelope-flap,.envelope-upload{inset:0;width:100%;height:100%;border-radius:4px;pointer-events:none}
+.envelope-base{background:url('envelope-paper.svg') center/100% 100% no-repeat,#d9ba90;border:1px solid #a37a564d}
+.envelope.rose .envelope-base,.envelope.rose .envelope-fold{filter:sepia(.2) hue-rotate(315deg)}
+.envelope-fold{background:var(--grain),linear-gradient(152deg,#f9ebcc 3%,#e2cba6 58%,#f6e4c6 100%);clip-path:polygon(0 0,50% 53%,100% 0,100% 100%,0 100%);filter:drop-shadow(0 -1px 1px #ae8954)}
+.envelope-flap{background:var(--grain),linear-gradient(176deg,#f8eacd 0%,#dfc29b 67%);clip-path:polygon(0 0,100% 0,52% 63%,48% 63%);transform-origin:50% 0;filter:drop-shadow(0 3px 2px #865735);transition:transform .68s cubic-bezier(.25,.65,.3,1);z-index:2}
+.envelope-upload{object-fit:cover;opacity:.8;z-index:3}
+.wax{z-index:4;display:grid;place-items:center;left:50%;top:57%;translate:-50% -50%;width:clamp(36px,7vw,58px);aspect-ratio:1;border-radius:48% 51% 45% 51%;background:radial-gradient(circle at 38% 32%,#cd7f8e 12%,#ad5669 66%,#833a4d);color:#f9c3cc;font:700 1.45rem Georgia;box-shadow:0 0 0 3px #aa5365ac,inset 0 0 0 4px #e9a3ac62,0 4px 7px #7b394a72;transition:opacity .26s}
+.address{z-index:4;top:73%;left:12%;right:12%;color:#6d4650;font:700 clamp(1.18rem,4vw,2rem)/1.05 'Dancing Script Variable','Segoe Script',cursive;overflow-wrap:anywhere}
+.open-caption{left:0;right:0;top:calc(100% + 25px);font:600 .7rem var(--ui);letter-spacing:.19em;text-transform:uppercase;color:#745653}
+.flower-cluster{z-index:5;pointer-events:none;display:block;width:47%;aspect-ratio:1.3;filter:drop-shadow(0 1px 2px #6543364f)}
+.cluster-left{left:-16%;top:-27%;rotate:-10deg}
+.cluster-right{right:-14%;bottom:-27%;rotate:16deg}
+.flower-cluster::before,.flower-cluster::after{content:"";position:absolute;width:42%;height:24%;border-radius:100% 0 100% 0;background:repeating-linear-gradient(24deg,#a7aa8445 0 3px,transparent 4px 11px),linear-gradient(14deg,#626e52,#a5aa80);rotate:-28deg;left:4%;top:19%}
+.flower-cluster::after{rotate:49deg;left:auto;right:1%;top:55%}
+.flower-cluster img{position:absolute;width:56%;left:6%;top:18%}
+.flower-cluster img:nth-child(2){left:42%;top:29%;width:51%;z-index:1}
+.flower-cluster img:nth-child(3){left:43%;top:1%;width:44%}
+.envelope.open{animation:none;pointer-events:none}
+.envelope.open .envelope-flap{transform:rotateX(168deg)}
+.envelope.open .wax,.envelope.open .open-caption,.envelope.open .address{opacity:0}
+.invitation{position:absolute;z-index:6;width:max(100%,min(85vw,480px));min-height:100%;max-height:calc(93svh - 58px);overflow:auto;padding:clamp(19px,5vw,34px);border-radius:5px;text-align:center;animation:pull-letter .72s cubic-bezier(.15,.75,.29,1) both}
+.invitation h2{font-size:clamp(1.3rem,4.5vw,2rem);margin:.35rem 0 .5rem}
+.invitation p{margin:.65rem 0;font-size:clamp(1rem,3.7vw,1.27rem)}
+.invitation .handwritten{font-size:1.45rem}
+.loading,.bloom{position:fixed;inset:0;z-index:12;display:grid;place-content:center;justify-items:center;gap:10px;background:var(--cream);text-align:center}
+.loading img{animation:float 2s ease-in-out infinite}
+.loading progress{accent-color:#925264;width:160px}
+.bloom{display:block;overflow:hidden;background:transparent;pointer-events:none;isolation:isolate}
+.bloom [data-bloom-flowers]{position:absolute;inset:0}
+.bloom img{position:absolute;max-width:none;pointer-events:none;will-change:transform,opacity}
+.bloom [data-skip-bloom]{position:absolute;bottom:calc(1rem + env(safe-area-inset-bottom));right:1rem;pointer-events:auto;background:#fff9efed;z-index:2}
+.bloom-css{animation:bloom-cover var(--duration) linear both}
+.bloom-css img{opacity:0;animation:bloom-flower calc(var(--duration) * .82) cubic-bezier(.24,.64,.4,1) var(--delay) both}
+.invitation-fade{animation:card-away .85s ease both}
+@keyframes bloom-cover{0%,48%,72%,100%{background:transparent}52%,61%{background:#a76370}}
+@keyframes bloom-flower{0%{opacity:0;transform:translate(-50%,-50%) scale(.02) rotate(-35deg)}43%,58%{opacity:1;transform:translate(-50%,-50%) scale(1.24) rotate(var(--angle))}100%{opacity:0;transform:translate(-50%,-84%) scale(1.6) rotate(calc(var(--angle) + 35deg))}}
+@keyframes float{50%{translate:0 -7px}}
+@keyframes pull-letter{from{opacity:0;transform:translateY(32%) scale(.83)}to{opacity:1;transform:translateY(-20%) scale(1)}}
+@keyframes card-away{from{opacity:1;transform:translateY(-20%)}to{opacity:0;transform:translateY(-33%)}}

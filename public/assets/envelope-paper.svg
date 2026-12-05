@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 320" preserveAspectRatio="none">
+<defs>
+<linearGradient id="paper" x2="1" y2="1"><stop stop-color="#c5a778"/><stop offset=".5" stop-color="#e8cda2"/><stop offset="1" stop-color="#c2a17c"/></linearGradient>
+<filter id="fiber"><feTurbulence type="fractalNoise" baseFrequency=".33 .69" numOctaves="3" stitchTiles="stitch"/></filter>
+</defs>
+<rect x="1" y="1" width="498" height="318" rx="6" fill="url(#paper)" stroke="#a7835d" stroke-opacity=".7"/>
+<rect width="500" height="320" rx="6" opacity=".13" filter="url(#fiber)" style="mix-blend-mode:multiply"/>
+<path d="M3 3 250 187 497 3M4 316l164-127m328 127L332 189" fill="none" stroke="#96724c" stroke-opacity=".48"/>
+</svg>
