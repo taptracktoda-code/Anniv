@@ -8,6 +8,7 @@
 <article>
 <strong>{{ $record->invitation->title }}</strong>
 <p>{{ $record->accepted_at->setTimezone($timezone)->format('M j, Y · g:i A T') }}</p>
+<p>Device: {{ $record->device ?? 'Unavailable' }}</p>
 @if($record->date_accepted_at)<p>Date RSVP: Yes · {{ $record->date_accepted_at->setTimezone($timezone)->format('M j, Y · g:i A T') }}</p>@endif
 @if($record->notification_sent_at)<p>Email sent</p>@endif
 </article>

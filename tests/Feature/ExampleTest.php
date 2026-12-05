@@ -103,6 +103,27 @@ class ExampleTest extends TestCase
         $this->get('/')->assertOk()->assertSee('will you go on lablab with me?')->assertDontSee($copy['question']);
     }
 
+    public function test_acceptance_shows_the_first_device_and_keeps_older_records_readable(): void
+    {
+        $invitation = $this->publish();
+        $payload = ['invitation' => $invitation->id];
+        $iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+        $windows = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0';
+
+        $this->get('/', ['User-Agent' => $iphone])->assertOk();
+        $this->assertDatabaseEmpty('invitation_acceptances');
+        $this->postJson('/invitation/accept', $payload, ['User-Agent' => $iphone])->assertOk();
+        $this->postJson('/invitation/accept', $payload, ['User-Agent' => $windows])->assertOk();
+        $this->assertDatabaseCount('invitation_acceptances', 1);
+        $this->assertSame('iPhone · Safari', InvitationAcceptance::firstOrFail()->device);
+
+        $this->withSession(['anniversary.visitor' => 'another-visitor'])
+            ->postJson('/invitation/accept', $payload, ['User-Agent' => $windows])->assertOk();
+        InvitationAcceptance::factory()->create(['invitation_id' => $invitation->id]);
+        $this->actingAs(User::factory()->create())->get('/admin/acceptances')->assertOk()
+            ->assertSee('Device: iPhone · Safari')->assertSee('Device: Windows · Edge')->assertSee('Device: Unavailable');
+    }
+
     public function test_admin_can_log_in_edit_credentials_and_log_out(): void
     {
         User::factory()->create(['email' => 'owner@example.test', 'password' => 'first-password']);

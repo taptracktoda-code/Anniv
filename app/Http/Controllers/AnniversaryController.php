@@ -96,7 +96,10 @@ class AnniversaryController extends Controller
         $visitor = $request->session()->get('anniversary.visitor') ?? Str::random(48);
         $request->session()->put('anniversary.visitor', $visitor);
 
-        $record = InvitationAcceptance::firstOrCreate($this->acceptanceKey($invitation->id, $visitor), ['accepted_at' => now()]);
+        $record = InvitationAcceptance::firstOrCreate($this->acceptanceKey($invitation->id, $visitor), [
+            'accepted_at' => now(),
+            'device' => $this->acceptanceDevice($request),
+        ]);
         $request->session()->put('anniversary.accepted', $invitation->id);
 
         if ($record->wasRecentlyCreated && $this->content->enabled($settings, 'notify') && $settings->notify_email) {
@@ -132,6 +135,38 @@ class AnniversaryController extends Controller
             'invitation_id' => $invitationId,
             'acceptance_identifier' => hash_hmac('sha256', $visitor, config('app.key')),
         ];
+    }
+
+    private function acceptanceDevice(Request $request): ?string
+    {
+        $agent = (string) $request->userAgent();
+        $platform = trim((string) $request->header('Sec-CH-UA-Platform'), '"');
+        $device = match (true) {
+            str_contains($agent, 'iPad') => 'iPad',
+            str_contains($agent, 'iPhone') => 'iPhone',
+            str_contains($agent, 'iPod') => 'iPod',
+            $platform === 'Android' || str_contains($agent, 'Android') => 'Android',
+            $platform === 'Windows' || str_contains($agent, 'Windows') => 'Windows',
+            $platform === 'Chrome OS' || str_contains($agent, 'CrOS') => 'ChromeOS',
+            $platform === 'macOS' => 'Mac',
+            str_contains($agent, 'Macintosh') => 'Mac or iPad',
+            $platform === 'iOS' => 'iPhone or iPad',
+            $platform === 'Linux' || str_contains($agent, 'Linux') => 'Linux',
+            $request->header('Sec-CH-UA-Mobile') === '?1' => 'Mobile device',
+            default => null,
+        };
+        $browser = match (true) {
+            Str::contains($agent, ['; wv)', 'FBAN/', 'FBAV/', 'Instagram ']) => 'In-app browser',
+            Str::contains($agent, ['Edg/', 'EdgA/', 'EdgiOS/']) => 'Edge',
+            Str::contains($agent, ['OPR/', 'OPiOS/']) => 'Opera',
+            str_contains($agent, 'SamsungBrowser/') => 'Samsung Internet',
+            Str::contains($agent, ['Firefox/', 'FxiOS/']) => 'Firefox',
+            Str::contains($agent, ['Chrome/', 'CriOS/']) => 'Chrome',
+            str_contains($agent, 'Safari/') => 'Safari',
+            default => null,
+        };
+
+        return $device && $browser ? $device.' · '.$browser : ($device ?? $browser);
     }
 
     public function gift(Request $request, int $id)
