@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('invitations', function (Blueprint $table) {
+        $this->createTableIfMissing('invitations', function (Blueprint $table) {
             $table->id();
             $table->string('title')->nullable();
             $table->text('message')->nullable();
@@ -24,7 +24,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('songs', function (Blueprint $table) {
+        $this->createTableIfMissing('songs', function (Blueprint $table) {
             $table->id();
             $table->string('title')->nullable();
             $table->string('artist')->nullable();
@@ -39,7 +39,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('voice_messages', function (Blueprint $table) {
+        $this->createTableIfMissing('voice_messages', function (Blueprint $table) {
             $table->id();
             $table->string('title')->nullable();
             $table->text('description')->nullable();
@@ -56,7 +56,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('love_letters', function (Blueprint $table) {
+        $this->createTableIfMissing('love_letters', function (Blueprint $table) {
             $table->id();
             $table->string('title')->nullable();
             $table->text('content')->nullable();
@@ -70,7 +70,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('memories', function (Blueprint $table) {
+        $this->createTableIfMissing('memories', function (Blueprint $table) {
             $table->id();
             $table->string('title')->nullable();
             $table->text('caption')->nullable();
@@ -84,7 +84,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('love_reasons', function (Blueprint $table) {
+        $this->createTableIfMissing('love_reasons', function (Blueprint $table) {
             $table->id();
             $table->text('message')->nullable();
             $table->unsignedInteger('display_order')->default(0);
@@ -93,7 +93,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('bouquets', function (Blueprint $table) {
+        $this->createTableIfMissing('bouquets', function (Blueprint $table) {
             $table->id();
             $table->string('title')->nullable();
             $table->string('flower_type')->nullable();
@@ -108,7 +108,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('videos', function (Blueprint $table) {
+        $this->createTableIfMissing('videos', function (Blueprint $table) {
             $table->id();
             $table->string('title')->nullable();
             $table->text('description')->nullable();
@@ -121,7 +121,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('final_surprises', function (Blueprint $table) {
+        $this->createTableIfMissing('final_surprises', function (Blueprint $table) {
             $table->id();
             $table->string('title')->nullable();
             $table->text('message')->nullable();
@@ -139,7 +139,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('liner_notes', function (Blueprint $table) {
+        $this->createTableIfMissing('liner_notes', function (Blueprint $table) {
             $table->id();
             $table->string('title')->nullable();
             $table->text('message')->nullable();
@@ -148,7 +148,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('website_settings', function (Blueprint $table) {
+        $this->createTableIfMissing('website_settings', function (Blueprint $table) {
             $table->id();
             $table->string('website_title')->nullable();
             $table->string('website_subtitle')->nullable();
@@ -179,15 +179,29 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('invitation_acceptances', function (Blueprint $table) {
+        $this->createTableIfMissing('invitation_acceptances', function (Blueprint $table) {
             $table->id();
             $table->foreignId('invitation_id')->constrained()->cascadeOnDelete();
             $table->string('acceptance_identifier', 64);
             $table->timestamp('accepted_at');
             $table->timestamp('notification_sent_at')->nullable();
             $table->timestamps();
-            $table->unique(['invitation_id', 'acceptance_identifier']);
         });
+
+        // MySQL may have committed the tables before the acceptance index failed.
+        $acceptanceKey = ['invitation_id', 'acceptance_identifier'];
+        if (! Schema::hasIndex('invitation_acceptances', $acceptanceKey, 'unique')) {
+            Schema::table('invitation_acceptances', function (Blueprint $table) use ($acceptanceKey) {
+                $table->unique($acceptanceKey, 'invitation_acceptances_invitation_identifier_unique');
+            });
+        }
+    }
+
+    private function createTableIfMissing(string $table, Closure $definition): void
+    {
+        if (! Schema::hasTable($table)) {
+            Schema::create($table, $definition);
+        }
     }
 
     public function down(): void
