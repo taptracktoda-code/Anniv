@@ -51,6 +51,7 @@ button[aria-pressed=true]{background:var(--sage);color:#1d3127;border-color:#687
 .surprise-links button{justify-content:space-between;text-align:left}
 .date-invitation{text-align:center;margin:.6rem 0;padding:.8rem;border:1px solid #b6847a56;border-radius:6px;background:#f5ebdc86}
 .date-invitation-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(44px,auto));gap:.4rem;max-width:15rem;margin:1rem auto 0}
+.date-invitation-actions button{display:block;min-width:0;overflow-wrap:anywhere}
 .date-invitation-actions [data-date-yes]{grid-area:1 / 1}
 .date-invitation-actions [data-date-no]{grid-column:2;grid-row:var(--date-no-row,1)}
 .date-invitation [data-date-reply]{margin:.8rem 0;animation:sheet-in .28s ease both}

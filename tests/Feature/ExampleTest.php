@@ -78,6 +78,31 @@ class ExampleTest extends TestCase
         $this->postJson('/invitation/date-rsvp', $payload)->assertForbidden();
     }
 
+    public function test_admin_can_edit_and_restore_the_date_invitation_text(): void
+    {
+        $this->publish();
+        $copy = [
+            'title' => 'An evening together',
+            'question' => 'Want to get dinner with me?',
+            'yes_label' => 'I would love to',
+            'no_label' => 'Maybe later',
+            'confirmation' => 'See you at dinner!',
+        ];
+
+        $this->get('/')->assertOk()->assertSee('will you go on lablab with me?');
+        $this->put('/admin/date-invitation', $copy)->assertRedirect('/admin/login');
+        $this->actingAs(User::factory()->create());
+        $this->get('/admin/dashboard')->assertOk()->assertSee('Edit date invitation');
+        $this->put('/admin/date-invitation', $copy)->assertRedirect(route('admin.dashboard').'#date-invitation');
+        $this->get('/admin/dashboard')->assertOk()->assertSee($copy['question']);
+        $this->get('/')->assertOk()->assertSeeTextInOrder(array_values($copy));
+        $this->get('/admin/preview')->assertOk()->assertSee($copy['confirmation']);
+
+        $this->put('/admin/date-invitation', array_fill_keys(array_keys($copy), ''))
+            ->assertRedirect(route('admin.dashboard').'#date-invitation');
+        $this->get('/')->assertOk()->assertSee('will you go on lablab with me?')->assertDontSee($copy['question']);
+    }
+
     public function test_admin_can_log_in_edit_credentials_and_log_out(): void
     {
         User::factory()->create(['email' => 'owner@example.test', 'password' => 'first-password']);

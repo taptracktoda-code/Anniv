@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'date_invitation' => [
+        'title' => 'A Date Invitation',
+        'question' => 'will you go on lablab with me?',
+        'yes_label' => 'Yes',
+        'no_label' => 'No',
+        'confirmation' => "It's a date! ♡",
+    ],
     'modules' => [
         'invitations' => ['model' => App\Models\Invitation::class, 'fields' => [
             'title' => 'str',

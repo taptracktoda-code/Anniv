@@ -9,12 +9,14 @@ $voice = fn ($id) => $records['voice-messages']->firstWhere('id',$id);
 $tz = $settings->timezone ?? 'Asia/Manila';
 $start = $features['counter'] && $settings->relationship_start_date && $settings->relationship_start_date <= now($tz)->toDateString() ? $settings->relationship_start_date : null;
 $person = $invitation->recipient_name ?: $settings->recipient_name;
+$dateCopy = array_replace(config('anniversary.date_invitation'), $settings->date_invitation ?? []);
+$dateQuestion = $settings->date_invitation['question'] ?? (($person ? $person.', ' : '').$dateCopy['question']);
 $songs = $records['songs']->filter(fn($song) => $song->audio_path)->values();
 $voices = $records['voice-messages']->filter(fn($voice) => $voice->audio_path && $voice->unlock_condition !== 'gift');
 $sections = [
 'love-letters'=>'Personal Love Letter','voice-messages'=>'My Recorded Voice','memories'=>'Our Memories','counter'=>'Our Relationship Counter',
 'love-reasons'=>'Reasons Why I Love You','bouquets'=>'Flowers for You','videos'=>'Personal Video',
-'date-invitation'=>'A Date Invitation','final-surprises'=>'Final Mystery Gift'
+'date-invitation'=>$dateCopy['title'],'final-surprises'=>'Final Mystery Gift'
 ];
 $sections = array_filter($sections, fn($key) => match($key) {'counter'=>(bool)$start,'voice-messages'=>$voices->isNotEmpty(),'date-invitation'=>$features[$key],default=>$records[$key]->isNotEmpty()}, ARRAY_FILTER_USE_KEY);
 @endphp
@@ -162,13 +164,13 @@ style="@foreach(['cream','pink','sage','forest','plum','gold'] as $color) @if($s
 @foreach($records[$key] as $record) @include('anniversary.video',['record'=>$record]) @endforeach
 @elseif($key==='date-invitation')
 <article class="date-invitation" data-date-invitation="{{ route('date-rsvp') }}">
-<h3>{{ $person ? $person.', will you go on a date with me?' : 'Will you go on a date with me?' }}</h3>
+<h3>{{ $dateQuestion }}</h3>
 <div class="date-invitation-actions" data-date-actions @if($dateAccepted) hidden @endif>
-<button type="button" class="primary" data-date-yes>Yes</button>
-<button type="button" data-date-no aria-disabled="true" tabindex="-1">No</button>
+<button type="button" class="primary" data-date-yes>{{ $dateCopy['yes_label'] }}</button>
+<button type="button" data-date-no aria-disabled="true" tabindex="-1">{{ $dateCopy['no_label'] }}</button>
 </div>
 <p class="error" data-date-error role="status"></p>
-<p class="handwritten" data-date-reply tabindex="-1" @unless($dateAccepted) hidden @endunless>It's a date! ♡</p>
+<p class="handwritten" data-date-reply tabindex="-1" @unless($dateAccepted) hidden @endunless>{{ $dateCopy['confirmation'] }}</p>
 </article>
 @elseif($key==='final-surprises')
 @foreach($records[$key] as $record)

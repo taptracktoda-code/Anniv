@@ -22,6 +22,7 @@ Route::prefix('admin')->group(function () {
         Route::post('logout', [Admin::class, 'logout'])->name('logout');
         Route::redirect('/', '/admin/dashboard');
         Route::get('dashboard', [Admin::class, 'dashboard'])->name('dashboard');
+        Route::put('date-invitation', [Admin::class, 'saveDateInvitation'])->name('date-invitation.update');
         foreach (['features', 'profile', 'acceptances', 'preview'] as $action) {
             Route::get($action, [Admin::class, $action])->name($action);
         }

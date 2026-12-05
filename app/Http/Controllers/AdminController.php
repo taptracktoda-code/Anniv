@@ -61,6 +61,24 @@ class AdminController extends Controller
         return $request->boolean('mobile') ? view('admin.mobile') : $anniversary->show($request, true);
     }
 
+    public function saveDateInvitation(Request $request, WebsiteContent $content)
+    {
+        $copy = $request->validate([
+            'title' => 'present|nullable|string|max:80',
+            'question' => 'present|nullable|string|max:300',
+            'yes_label' => 'present|nullable|string|max:24',
+            'no_label' => 'present|nullable|string|max:24',
+            'confirmation' => 'present|nullable|string|max:300',
+        ]);
+
+        $settings = WebsiteSetting::first() ?? new WebsiteSetting;
+        $settings->date_invitation = array_filter($copy, fn ($value) => $value !== null);
+        $settings->save();
+        $content->invalidate();
+
+        return redirect(route('admin.dashboard').'#date-invitation')->with('status', 'Date invitation saved.');
+    }
+
     public function index(string $module)
     {
         $definition = $this->module($module);
