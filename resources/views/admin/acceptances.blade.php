@@ -1,10 +1,16 @@
 @extends('admin.layout')
 @section('admin')
+@php($timezone = \App\Models\WebsiteSetting::value('timezone') ?? 'Asia/Manila')
 <h1>Invitation acceptances</h1>
 <p>{{ $records->total() }} unique acceptances</p>
 <div class="record-list">
 @forelse($records as $record)
-<article><strong>{{ $record->invitation->title }}</strong><p>{{ $record->accepted_at->setTimezone(\App\Models\WebsiteSetting::value('timezone') ?? 'Asia/Manila')->format('M j, Y · g:i A T') }}</p>@if($record->notification_sent_at)<p>Email sent</p>@endif</article>
+<article>
+<strong>{{ $record->invitation->title }}</strong>
+<p>{{ $record->accepted_at->setTimezone($timezone)->format('M j, Y · g:i A T') }}</p>
+@if($record->date_accepted_at)<p>Date RSVP: Yes · {{ $record->date_accepted_at->setTimezone($timezone)->format('M j, Y · g:i A T') }}</p>@endif
+@if($record->notification_sent_at)<p>Email sent</p>@endif
+</article>
 @empty
 <p>Your invitation has yet to be accepted.</p>
 @endforelse

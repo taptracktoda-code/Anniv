@@ -145,6 +145,7 @@ return [
         'love-reasons' => 'Reasons why I love you',
         'bouquets' => 'Virtual bouquet',
         'videos' => 'Personal video',
+        'date-invitation' => 'Date invitation',
         'final-surprises' => 'Final mystery gift',
         'bloom' => 'Flower transition',
         'petals' => 'Floating petals',

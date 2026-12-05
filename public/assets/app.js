@@ -134,6 +134,46 @@ function prepare(root) {
     });
 }
 
+function setupDateInvitation(invitation, saveResponse) {
+    if (!invitation) return;
+    const actions = find(invitation, '[data-date-actions]');
+    const no = find(actions, '[data-date-no]');
+    const yes = find(actions, '[data-date-yes]');
+    const reply = find(invitation, '[data-date-reply]');
+    const error = find(invitation, '[data-date-error]');
+    let noRow = 1;
+
+    const moveNo = () => {
+        noRow = noRow % 3 + 1;
+        no.style.setProperty('--date-no-row', noRow);
+    };
+    no.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse') moveNo();
+    });
+    no.addEventListener('pointerdown', event => {
+        event.preventDefault();
+        moveNo();
+    });
+    no.addEventListener('click', event => event.preventDefault());
+    yes.addEventListener('click', async () => {
+        if (yes.disabled || actions.hidden) return;
+        yes.disabled = true;
+        error.textContent = '';
+        try {
+            await saveResponse(invitation.dataset.dateInvitation);
+        } catch (failure) {
+            error.textContent = ['403', '404', '409'].includes(failure.message)
+                ? 'Reload this page and open your invitation again to reply.'
+                : 'Your RSVP could not be saved. Please try again.';
+            yes.disabled = false;
+            return;
+        }
+        actions.hidden = true;
+        reply.hidden = false;
+        reply.focus();
+    });
+}
+
 function setupSurprises(root, media, post) {
     const dialog = find(root, '[data-surprises]');
     if (!dialog) return;
@@ -182,6 +222,9 @@ function setupSurprises(root, media, post) {
         list(shown, '[data-bouquet]').forEach(replayBouquet);
     }));
     counter(find(dialog, '[data-counter]'));
+    setupDateInvitation(find(dialog, '[data-date-invitation]'), async url => {
+        if (root.dataset.preview !== '1') await post(url, { invitation: root.dataset.invitation });
+    });
 
     list(dialog, '[data-letter-open]').forEach(button => {
         const letter = button.closest('.letter');

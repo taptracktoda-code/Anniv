@@ -49,6 +49,11 @@ button[aria-pressed=true]{background:var(--sage);color:#1d3127;border-color:#687
 .surprises [data-panel]{padding-top:.5rem}
 .surprise-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.46rem}
 .surprise-links button{justify-content:space-between;text-align:left}
+.date-invitation{text-align:center;margin:.6rem 0;padding:.8rem;border:1px solid #b6847a56;border-radius:6px;background:#f5ebdc86}
+.date-invitation-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(44px,auto));gap:.4rem;max-width:15rem;margin:1rem auto 0}
+.date-invitation-actions [data-date-yes]{grid-area:1 / 1}
+.date-invitation-actions [data-date-no]{grid-column:2;grid-row:var(--date-no-row,1)}
+.date-invitation [data-date-reply]{margin:.8rem 0;animation:sheet-in .28s ease both}
 .sealed,.letter,.bouquet-card,.gift-card,.video-card,.voice-card{margin:.6rem 0;padding:.8rem;border:1px solid #b6847a56;border-radius:6px;background:#f5ebdc86}
 .sealed summary{cursor:pointer;font-family:var(--ui);font-size:.8rem;padding:.45rem 0;min-height:40px;display:flex;align-items:center;gap:.55rem}
 .mini-envelope{position:relative;display:inline-block;flex:none;width:38px;height:25px;border-radius:2px;background:url('envelope-paper.svg') center/cover;perspective:80px}

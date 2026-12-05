@@ -33,12 +33,15 @@ class AnniversaryController extends Controller
             return response()->view('anniversary.notice', ['message' => 'This invitation is currently unavailable.'], 404);
         }
 
-        $request->session()->put('anniversary.visitor', $request->session()->get('anniversary.visitor') ?? Str::random(48));
+        $visitor = $request->session()->get('anniversary.visitor') ?? Str::random(48);
+        $request->session()->put('anniversary.visitor', $visitor);
         $accepted = $request->session()->get('anniversary.accepted') === $invitation->id;
         $records = $this->content->records($settings, $preview);
         $features = collect(config('anniversary.features'))->map(fn ($label, $key) => $this->content->enabled($settings, $key))->all();
+        $dateAccepted = ! $preview && $features['date-invitation'] && InvitationAcceptance::query()
+            ->where($this->acceptanceKey($invitation->id, $visitor))->whereNotNull('date_accepted_at')->exists();
 
-        return response()->view('anniversary.index', compact('settings', 'invitation', 'preview', 'records', 'features', 'accepted', 'revision'))
+        return response()->view('anniversary.index', compact('settings', 'invitation', 'preview', 'records', 'features', 'accepted', 'dateAccepted', 'revision'))
             ->header('Cache-Control', 'private, no-store');
     }
 
@@ -93,10 +96,7 @@ class AnniversaryController extends Controller
         $visitor = $request->session()->get('anniversary.visitor') ?? Str::random(48);
         $request->session()->put('anniversary.visitor', $visitor);
 
-        $record = InvitationAcceptance::firstOrCreate([
-            'invitation_id' => $invitation->id,
-            'acceptance_identifier' => hash_hmac('sha256', $visitor, config('app.key')),
-        ], ['accepted_at' => now()]);
+        $record = InvitationAcceptance::firstOrCreate($this->acceptanceKey($invitation->id, $visitor), ['accepted_at' => now()]);
         $request->session()->put('anniversary.accepted', $invitation->id);
 
         if ($record->wasRecentlyCreated && $this->content->enabled($settings, 'notify') && $settings->notify_email) {
@@ -108,6 +108,30 @@ class AnniversaryController extends Controller
         }
 
         return response()->json(['accepted' => true]);
+    }
+
+    public function acceptDate(Request $request)
+    {
+        $settings = $this->content->settings();
+        abort_unless($settings->is_published && ! $settings->is_maintenance && $this->content->accessible($request, $settings)
+            && $this->content->enabled($settings, 'date-invitation'), 403);
+        $invitation = $this->content->invitation() ?? abort(404);
+        abort_unless((string) $request->input('invitation') === (string) $invitation->id, 409);
+        $visitor = $request->session()->get('anniversary.visitor');
+        abort_unless($visitor && $request->session()->get('anniversary.accepted') === $invitation->id, 403);
+
+        $record = InvitationAcceptance::where($this->acceptanceKey($invitation->id, $visitor))->first() ?? abort(409);
+        InvitationAcceptance::whereKey($record->id)->whereNull('date_accepted_at')->update(['date_accepted_at' => now()]);
+
+        return response()->noContent();
+    }
+
+    private function acceptanceKey(int $invitationId, string $visitor): array
+    {
+        return [
+            'invitation_id' => $invitationId,
+            'acceptance_identifier' => hash_hmac('sha256', $visitor, config('app.key')),
+        ];
     }
 
     public function gift(Request $request, int $id)

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Jobs\SendAcceptance;
 use App\Models\Invitation;
+use App\Models\InvitationAcceptance;
 use App\Models\Song;
 use App\Models\User;
 use App\Models\VoiceMessage;
@@ -46,6 +47,35 @@ class ExampleTest extends TestCase
         $this->get('/admin/preview')->assertRedirect('/admin/login');
         $this->get('/register')->assertNotFound();
         $this->post('/register')->assertNotFound();
+    }
+
+    public function test_date_rsvp_is_saved_once_and_visible_to_the_visitor_and_admin(): void
+    {
+        $invitation = $this->publish();
+        $payload = ['invitation' => $invitation->id];
+
+        $this->get('/')->assertOk()->assertViewHas('dateAccepted', false);
+        $this->postJson('/invitation/date-rsvp', $payload)->assertForbidden();
+        $this->postJson('/invitation/accept', $payload)->assertOk();
+        $this->postJson('/invitation/date-rsvp', ['invitation' => $invitation->id + 1])->assertConflict();
+        $this->postJson('/invitation/date-rsvp', $payload)->assertNoContent();
+        $acceptedAt = InvitationAcceptance::firstOrFail()->date_accepted_at;
+        $this->assertNotNull($acceptedAt);
+
+        $this->travel(1)->minute();
+        $this->postJson('/invitation/date-rsvp', $payload)->assertNoContent();
+        $this->assertDatabaseCount('invitation_acceptances', 1);
+        $this->assertEquals($acceptedAt, InvitationAcceptance::firstOrFail()->date_accepted_at);
+        $this->get('/')->assertOk()->assertViewHas('dateAccepted', true);
+
+        $this->actingAs(User::factory()->create());
+        $this->get('/admin/acceptances')->assertOk()->assertSee('Date RSVP: Yes');
+        $this->get('/admin/preview')->assertOk()->assertViewHas('dateAccepted', false);
+
+        WebsiteSetting::first()->update(['feature_settings' => ['date-invitation' => false]]);
+        Cache::forget('anniversary-settings');
+        $this->get('/')->assertOk()->assertDontSee('A Date Invitation');
+        $this->postJson('/invitation/date-rsvp', $payload)->assertForbidden();
     }
 
     public function test_admin_can_log_in_edit_credentials_and_log_out(): void

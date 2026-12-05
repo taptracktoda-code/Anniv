@@ -10,6 +10,7 @@ Route::post('/access', [Anniversary::class, 'verify'])->middleware('throttle:6,1
 Route::get('/invitation/revision', [Anniversary::class, 'revision'])->name('invitation.revision');
 Route::get('/invitation/session', [Anniversary::class, 'sessionToken'])->middleware('throttle:20,1')->name('invitation.session');
 Route::post('/invitation/accept', [Anniversary::class, 'accept'])->middleware('throttle:20,1')->block()->name('accept');
+Route::post('/invitation/date-rsvp', [Anniversary::class, 'acceptDate'])->middleware('throttle:20,1')->block()->name('date-rsvp');
 Route::post('/invitation/gift/{id}', [Anniversary::class, 'gift'])->whereNumber('id')->middleware('throttle:20,1')->block()->name('gift');
 Route::post('/invitation/replay', [Anniversary::class, 'replay'])->middleware('throttle:20,1')->block()->name('replay');
 Route::get('/media/{type}/{id}/{field}', [Anniversary::class, 'media'])->whereNumber('id')->name('media');
